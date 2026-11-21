@@ -1,8 +1,8 @@
 const fs = require("fs");
 const path = require("path");
 const { parseArgs } = require("util");
-const matter = require("gray-matter");
 const { findFootnoteProblems } = require("./check-footnotes.js");
+const { parseDocument } = require("./parse-document.js");
 
 const THEMES = ["light", "night", "mono"];
 
@@ -74,34 +74,10 @@ function planJobs(files, { outdir, basedir }) {
   });
 }
 
-// md-to-pdf reads the front matter itself, but only this script can use it to
-// choose the header template. The JS front-matter engine stays disabled, as in
-// md-to-pdf, so rendering a document never runs code from it.
-const FRONT_MATTER_OPTIONS = { engines: { javascript: () => new Error("The JS front-matter engine is disabled.") } };
-
-function warnAboutFootnotes(file) {
-  for (const { line, message } of findFootnoteProblems(fs.readFileSync(file, "utf8"))) {
-    console.warn(`warning: ${file}:${line}: ${message}`);
-  }
-}
-
-function documentConfig(config, file) {
-  const overrides = {};
-  const stylesheet = path.join(path.dirname(file), `${path.basename(file, path.extname(file))}.css`);
-  if (fs.existsSync(stylesheet)) overrides.stylesheet = [...config.stylesheet, stylesheet];
-
-  const label = matter.read(file, FRONT_MATTER_OPTIONS).data.header_label;
-  if (typeof label === "string" || typeof label === "number") {
-    overrides.pdf_options = { ...config.pdf_options, headerTemplate: config.buildHeaderTemplate(String(label)) };
-  }
-
-  return overrides;
-}
-
 (async () => {
   const { values, positionals } = parseArgs({
     options: {
-      theme: { type: "string", default: "light" },
+      theme: { type: "string", default: process.env.MD_THEME || "light" },
       outdir: { type: "string" },
       basedir: { type: "string" },
       help: { type: "boolean", short: "h" },
@@ -126,20 +102,19 @@ function documentConfig(config, file) {
 
   // The config reads MD_THEME when it is loaded, so set it first.
   process.env.MD_THEME = values.theme;
-  const { mdToPdf } = require("md-to-pdf");
-  const { marked, getDefaults } = require("marked");
+  const { renderPdf } = require("./render-pdf.js");
   const config = require("../md-to-pdf.config.js");
 
   if (values.outdir) fs.mkdirSync(path.resolve(values.outdir), { recursive: true });
 
   const failed = [];
   for (const { file, dest, basedir } of jobs) {
-    warnAboutFootnotes(file);
     try {
-      // md-to-pdf registers the extensions on the global marked on every call;
-      // start each file from a clean instance so they are not stacked.
-      marked.setOptions(getDefaults());
-      await mdToPdf({ path: file }, { ...config, ...documentConfig(config, file), basedir, dest });
+      const document = parseDocument(fs.readFileSync(file, "utf8"));
+      for (const { line, message } of findFootnoteProblems(document)) {
+        console.warn(`warning: ${file}:${line}: ${message}`);
+      }
+      await renderPdf({ file, ...document }, { config, basedir, dest });
       console.log(`wrote ${isInside(process.cwd(), dest) ? path.relative(process.cwd(), dest) : dest}`);
     } catch (error) {
       failed.push(file);
@@ -149,10 +124,8 @@ function documentConfig(config, file) {
 
   if (failed.length) console.error(`${failed.length} of ${jobs.length} files failed.`);
 
-  // md-to-pdf leaves its static server (and possibly the browser) open when a
-  // conversion throws, which would keep the process alive after a failure.
-  process.exit(failed.length ? 1 : 0);
+  if (failed.length) process.exitCode = 1;
 })().catch((error) => {
   console.error(error);
-  process.exit(1);
+  process.exitCode = 1;
 });

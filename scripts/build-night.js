@@ -2,7 +2,8 @@ process.env.MD_THEME = "night";
 
 const fs = require("fs");
 const path = require("path");
-const { mdToPdf } = require("md-to-pdf");
+const { parseDocument } = require("./parse-document.js");
+const { renderPdf } = require("./render-pdf.js");
 const config = require("../md-to-pdf.config.js");
 const { replaceExact } = require("./replace-exact.js");
 
@@ -20,14 +21,9 @@ const markdown = replaceExact(fs.readFileSync(source, "utf8"), [
 ]);
 
 (async () => {
-  const pdf = await mdToPdf(
-    { content: markdown },
-    { ...config, basedir: root, dest: output },
-  );
-
-  if (!pdf) throw new Error("Night PDF was not generated.");
+  await renderPdf({ file: source, ...parseDocument(markdown) }, { config, basedir: root, dest: output });
   console.log(`wrote ${path.relative(root, output)}`);
 })().catch((error) => {
   console.error(error);
-  process.exit(1);
+  process.exitCode = 1;
 });

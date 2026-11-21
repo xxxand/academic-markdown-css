@@ -34,3 +34,26 @@ test("code blocks, inline code and front matter are ignored", () => {
 
   assert.deepEqual(messages(markdown), []);
 });
+
+test("escaped markers and code in Markdown containers are ignored", () => {
+  const markdown = [
+    "Literal \\[^escaped].",
+    "",
+    "> ```txt",
+    "> [^quoted]",
+    "> ```",
+    "",
+    "    [^indented]",
+    "",
+    "Multiline `code with",
+    "[^in-code]` and a real note[^missing].",
+  ].join("\n");
+
+  assert.deepEqual(messages(markdown), ["10: footnote [^missing] is referenced but never defined"]);
+});
+
+test("empty front matter preserves source line numbers and subsequent rules", () => {
+  const markdown = "---\r\n---\r\n\r\n正文[^missing]。\r\n\r\n---\r\n\r\n最后一段。\r\n";
+
+  assert.deepEqual(messages(markdown), ["4: footnote [^missing] is referenced but never defined"]);
+});

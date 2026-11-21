@@ -1,11 +1,11 @@
 const assert = require("node:assert/strict");
-const { execFileSync } = require("node:child_process");
+const { execFileSync, spawnSync } = require("node:child_process");
 const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 const { after, before, test } = require("node:test");
 
-const { inspectPdf } = require("../scripts/verify.js");
+const { inspectPdf, isUniformPgm } = require("../scripts/verify.js");
 
 // Renders every fixture with the real pipeline, so this needs Chromium, the
 // static Noto/Sarasa fonts and poppler. The fixtures live outside the project
@@ -169,6 +169,51 @@ test("overflow: a wide display formula is scaled to fit the content width", () =
 
   assert.ok(ends.length >= 1, "the end of the formula is missing from the PDF");
   assert.ok(Math.max(...ends) <= RIGHT_LIMIT_PT, `the formula ends at ${Math.max(...ends)}pt`);
+});
+
+test("print-width: print-only styles are applied before scaling display math", () => {
+  const ends = wordsEnding("print-width.pdf", /^TAILMARK$/);
+  const right = RIGHT_LIMIT_PT - (75 * 72 / 25.4);
+
+  assert.equal(ends.length, 1, "the last term of the formula is missing");
+  assert.ok(ends[0] <= right, `the formula ends at ${ends[0]}pt`);
+});
+
+test("custom-margin: blank-page checks can use the actual print margins", () => {
+  const file = path.join(outdir, "custom-margin.pdf");
+  const margins = "8mm 20mm 22mm";
+
+  assert.ok(pdfText("custom-margin.pdf").includes("Margin sample"));
+  assert.deepEqual(inspectPdf(file, { margin: margins }).problems, ["blank page(s) 2"]);
+  const result = spawnSync(process.execPath, [path.join(root, "scripts", "verify.js"), "--margin", margins, file], {
+    encoding: "utf8",
+  });
+  assert.equal(result.status, 1);
+  assert.match(result.stdout, /blank page\(s\) 2\n$/);
+});
+
+test("output-options: front matter cannot change the planned PDF output", () => {
+  assert.ok(pdfText("output-options.pdf").includes("PDF_OUTPUT_MARK"));
+  assert.deepEqual(inspectPdf(path.join(outdir, "output-options.pdf")).problems, []);
+});
+
+test("relative assets resolve with URL punctuation in the source directory", () => {
+  const basedir = fs.mkdtempSync(path.join(os.tmpdir(), "academic-assets-"));
+
+  try {
+    const source = path.join(basedir, process.platform === "win32" ? "part #1%" : "part #1?%");
+    fs.mkdirSync(source);
+    fs.copyFileSync(path.join(root, "assets", "example-figure.svg"), path.join(source, "chart.svg"));
+    fs.writeFileSync(path.join(source, "local-image.md"), "# Relative assets\n\n![MISSING_IMAGE_MARK](chart.svg)\n");
+    execFileSync(process.execPath, [path.join(root, "scripts", "render.js"), "--basedir", basedir, "--outdir", outdir, source]);
+
+    const pdf = path.join(outdir, "local-image.pdf");
+    const raster = execFileSync("pdftoppm", ["-singlefile", "-x", "57", "-y", "150", "-W", "480", "-H", "270", "-r", "72", "-gray", pdf]);
+    assert.ok(!pdfText("local-image.pdf").includes("MISSING_IMAGE_MARK"));
+    assert.ok(!isUniformPgm(raster), "the chart area is blank");
+  } finally {
+    fs.rmSync(basedir, { recursive: true, force: true });
+  }
 });
 
 test("overflow: a long address, link and table cell wrap inside the right margin without losing text", () => {

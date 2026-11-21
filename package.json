@@ -12,11 +12,11 @@
     "url": "https://github.com/xxxand/academic-markdown-css/issues"
   },
   "scripts": {
-    "render": "md-to-pdf --config-file md-to-pdf.config.js",
-    "render:night": "md-to-pdf --config-file md-to-pdf.night.config.js",
-    "render:mono": "md-to-pdf --config-file md-to-pdf.mono.config.js",
+    "render": "node scripts/render.js",
+    "render:night": "node scripts/render.js --theme night",
+    "render:mono": "node scripts/render.js --theme mono",
     "render:all": "node scripts/render.js",
-    "build": "md-to-pdf example.md --config-file md-to-pdf.config.js",
+    "build": "node scripts/render.js example.md",
     "build:night": "node scripts/build-night.js",
     "build:mono": "node scripts/build-mono.js",
     "build:all": "npm run build && npm run build:night && npm run build:mono",
@@ -59,7 +59,8 @@
     "marked-katex-extension": "5.1.13",
     "md-to-pdf": "5.2.5",
     "mermaid": "12.2.0",
-    "puppeteer": "25.15.0"
+    "puppeteer": "25.15.0",
+    "serve-handler": "6.1.7"
   },
   "overrides": {
     "md-to-pdf": {

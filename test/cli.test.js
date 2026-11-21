@@ -52,9 +52,7 @@ test("render.js refuses two inputs that would write the same PDF", () => {
   }
 });
 
-// md-to-pdf leaves its static server open when a conversion throws, so without
-// an explicit exit the process would hang after reporting the failure. The
-// timeout turns such a hang into a failed assertion instead of a stuck test run.
+// A browser launch failure must close the asset server so the process can exit.
 test("render.js exits with an error when the browser cannot start", () => {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), "academic-markdown-"));
 

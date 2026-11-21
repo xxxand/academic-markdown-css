@@ -57,7 +57,7 @@ npm run render:all -- a.md b.md --theme mono                                 # l
 
 Each file's own directory is its `basedir` by default, so images and other relative assets can sit next to the Markdown file. To reference assets in a parent directory, pass `--basedir` with a common directory that contains every input. KaTeX fonts are inlined, so `basedir` does not affect maths fonts.
 
-`npm run render`, `render:night`, and `render:mono` are the plain `md-to-pdf` commands: they can only write next to the Markdown file, a file outside this project needs `--basedir <the file's directory>`, and they ignore the per-document settings below (the sibling stylesheet and `header_label`).
+`npm run render`, `render:night`, and `render:mono` use the same renderer and support the same flags and per-document settings. To use native `md-to-pdf` CLI options, run `npx md-to-pdf --config-file md-to-pdf.config.js file.md` directly.
 
 In a non-interactive WSL/CI shell, load nvm first:
 
@@ -84,7 +84,7 @@ MD_HEADER_LABEL="Course notes" npm run render:all -- notes/    # for documents w
 MD_HEADER_LABEL="" npm run render:all -- notes/                # hide the right-hand label
 ```
 
-Do not use `md-to-pdf`'s own `--stylesheet`, and do not put `stylesheet:` or `css:` in the frontmatter: they replace rather than append, so the base theme (and, for `css`, the inlined KaTeX fonts) is lost.
+Use a sibling stylesheet to customize the layout. The project's render commands read `document_title`, `header_label`, `body_class`, and `pdf_options` from frontmatter. The command arguments determine where the PDF is written.
 
 ## Themes
 
@@ -245,6 +245,7 @@ The PDF Title comes from the first `h1`; Chromium does not write Author, Subject
 
 ```bash
 npm run verify -- dist/      # check PDFs: Type 3 fonts, literal **, Mermaid/KaTeX render errors, blank pages
+npm run verify -- --margin "8mm 20mm 22mm" dist/paper.pdf  # check for blank pages with custom margins
 npm run build:all            # regenerate the three example PDFs
 npm run verify:examples      # check the example PDFs and require embedded KaTeX fonts
 npm test                     # all tests: needs Chromium, the fonts, and poppler

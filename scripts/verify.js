@@ -5,8 +5,9 @@ const path = require("path");
 const { parseArgs } = require("util");
 
 const config = require("../md-to-pdf.config.js");
+const { pageMargins } = require("./page-margins.js");
 
-const PT_PER_MM = 72 / 25.4;
+const PT_PER_PX = 72 / 96;
 
 const USAGE = `Usage: node scripts/verify.js [options] <file.pdf|directory>...
 
@@ -18,6 +19,7 @@ layout: a split number or a squeezed table column still passes. A directory stan
 Options:
   --expect-katex     also require at least one embedded KaTeX font
   --allow-asterisks  accept "**" in the text, for documents that show Markdown syntax
+  --margin <value>   use the PDF's custom margins for blank-page checks (CSS shorthand)
   -h, --help         show this help
 `;
 
@@ -101,11 +103,9 @@ function isUniformPage(file, page, crop) {
 // and footer live in the margins, so cropping to the content box excludes them.
 // Text is checked first because it is cheap; a page without text is rendered,
 // so that a page holding only a figure still counts as content.
-function findBlankPages(file, { pages, width, height }) {
-  const { margin } = config.pdf_options;
-  const [top, right, bottom, left] = [margin.top, margin.right, margin.bottom, margin.left].map(
-    (value) => parseFloat(value) * PT_PER_MM,
-  );
+function findBlankPages(file, { pages, width, height }, margin) {
+  const [top, right, bottom, left] = [margin.top, margin.right, margin.bottom, margin.left].map((px) => px * PT_PER_PX);
+  if (width <= left + right || height <= top + bottom) throw new Error("PDF margins leave no printable area.");
   const [x, y, w, h] = [left, top, width - left - right, height - top - bottom].map((value) =>
     String(Math.round(value)),
   );
@@ -120,7 +120,7 @@ function findBlankPages(file, { pages, width, height }) {
   return blank;
 }
 
-function inspectPdf(file, { expectKatex = false, allowAsterisks = false } = {}) {
+function inspectPdf(file, { expectKatex = false, allowAsterisks = false, margin } = {}) {
   let info;
   let fonts;
   let markerPages;
@@ -133,7 +133,7 @@ function inspectPdf(file, { expectKatex = false, allowAsterisks = false } = {}) 
     const text = poppler("pdftotext", [file, "-"]);
     markerPages = findLiteralMarkers(text);
     errorPages = findRenderErrors(text);
-    blankPages = findBlankPages(file, info);
+    blankPages = findBlankPages(file, info, pageMargins(margin, config.pdf_options.margin));
   } catch (error) {
     return { file, problems: [`cannot inspect PDF: ${error.message}`] };
   }
@@ -181,6 +181,7 @@ function main() {
     options: {
       "expect-katex": { type: "boolean" },
       "allow-asterisks": { type: "boolean" },
+      margin: { type: "string" },
       help: { type: "boolean", short: "h" },
     },
     allowPositionals: true,
@@ -199,6 +200,7 @@ function main() {
     const { pages, fonts, problems } = inspectPdf(file, {
       expectKatex: values["expect-katex"],
       allowAsterisks: values["allow-asterisks"],
+      margin: values.margin,
     });
     const name = displayName(file);
 

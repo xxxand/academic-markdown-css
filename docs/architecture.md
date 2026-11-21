@@ -6,13 +6,13 @@
 
 ```text
 Markdown
-  → gray-matter 拆出 frontmatter（document_title 等会覆盖配置）
+  → gray-matter 拆出 frontmatter
   → marked + marked_extensions → HTML
-  → Chromium 打开这份 HTML：注入样式表、KaTeX CSS 和三段脚本
+  → Chromium 切换到 print 媒体模式，加载 HTML、样式表、KaTeX CSS 和三段脚本
   → page.pdf()：A4、页边距、页眉页脚模板、书签
 ```
 
-流水线由 `md-to-pdf` 5.2.5 提供，本项目不 fork 它，只通过配置项接入：`stylesheet`、`css`、`script`、`marked_extensions`、`pdf_options`、`page_media_type`。
+`scripts/render-pdf.js` 负责仓库命令的渲染流程。每篇文档使用独立的 `Marked` 实例，临时资源服务只监听 `127.0.0.1`。配置仍可以交给原生 `md-to-pdf` CLI，原生 CLI 的浏览器和资源服务由上游管理。
 
 页面里按顺序执行三段脚本：
 
@@ -28,12 +28,13 @@ Markdown
 | `md-to-pdf.night.config.js`、`md-to-pdf.mono.config.js` | 设置 `MD_THEME` 后重新导出基础配置 |
 | `academic-markdown.css` | 版式和浅色主题；颜色集中在 `:root` 变量里 |
 | `academic-markdown-night.css`、`academic-markdown-mono.css` | 颜色覆盖层，在基础样式之后加载，只改颜色 |
-| `scripts/render.js` | 批量渲染：`--outdir`、`--theme`、`--basedir`；每篇文档的同名样式表和 frontmatter 的 `header_label` |
+| `scripts/render.js` | 批量渲染，规划 `--outdir`、`--theme`、`--basedir` 并报告脚注问题 |
+| `scripts/render-pdf.js` | 加载每篇文档的设置，启动资源服务与 Chromium，生成 PDF |
 | `scripts/verify.js` | PDF 验收：Type 3 字体、裸 `**`、Mermaid/KaTeX 渲染错误、空白页、KaTeX 字体 |
 | `docs/ai-markdown-guide.md` | 交给 AI 的写作规范：标点、空格、公式写法 |
 | `scripts/build-night.js`、`scripts/build-mono.js` | 替换 `example.md` 里的配色说明和插图后渲染示例 |
 | `scripts/check-contrast.mjs` | 夜间和黑白色对的 WCAG 检查 |
-| `test/` | `markdown`、`verify`、`cli` 三个测试文件不需要浏览器，CI 只跑它们；`render.test.js` 用真实流水线渲染 `fixtures/` |
+| `test/` | 单元测试无需浏览器。CI 另有一个任务通过 `render.test.js` 和真实 Chromium 渲染夹具 |
 
 ## 设计决策
 
@@ -41,10 +42,10 @@ Markdown
 2. **KaTeX 字体内联为 data URI。** `md-to-pdf` 用 HTTP 服务托管 `basedir`，KaTeX 样式里的相对字体路径在 `basedir` 不是项目目录时会 404，公式静默退回系统字体。配置加载时把 woff2 读成 base64 写进 `css`。
 3. **marked 18 加自定义 `code` renderer。** marked 4.x 在中文全角标点紧贴 `**` 时会把星号印出来，所以用 `overrides` 把 `md-to-pdf` 下的 marked 升到 18（Mermaid 保留自己的 16）。marked 5 起删除了 `highlight` 和 `langPrefix`，`md-to-pdf` 的代码高亮随之失效，因此由 `codeExtension` 自己调用 highlight.js，并把 `mermaid` 围栏输出成容器。
 4. **`marked-cjk-friendly` 处理强调边界。** marked 18 仍不把全角标点当作合法的闭合边界，例如 `**中文（说明）**后文`。这个扩展按 CJK 规则判断强调的两端，不改文本，也不会误处理 `2 ** 3 ** 4` 这类带空格的 `**`。它是 ESM 包，配置通过 `require(...).default` 加载，依赖 Node 22.12 起默认开启的 `require(esm)`。
-5. **按高度分页，并在打印版心宽度下测量。** `blockquote`、`pre`、`details`、`figure`、`.alert` 和不足 9 行的表格默认不跨页，表格行始终保持完整；高度超过版心 40% 的块加 `may-break`，允许在行间断开，否则会把整页推成空白。屏幕宽度和打印版心不同，量高度前先把 `body` 临时设为版心宽（170 mm）。表头用 `table-header-group` 在续页重复。容器 `.keep-together` 让内容整体不拆页，`.allow-break` 让里面的块一律加 `may-break`，两者都是手动开关，运行时不再按高度判断。
-6. **`page_media_type: "print"`。** `md-to-pdf` 默认以 screen 媒体生成 PDF，`@media print` 规则不会生效，这里统一用 print。
+5. **按高度分页，并在打印版心宽度下测量。** `blockquote`、`pre`、`details`、`figure`、`.alert` 和不足 9 行的表格默认不跨页，表格行始终保持完整；高度超过版心 40% 的块加 `may-break`，允许在行间断开。测量时临时将根元素设为版心宽（默认 170 mm）。表头用 `table-header-group` 在续页重复。容器 `.keep-together` 让内容整体不拆页，`.allow-break` 让里面的块一律加 `may-break`，两者都是手动开关，运行时不再按高度判断。
+6. **`page_media_type: "print"`。** 页面脚本运行前已切换到 print 媒体模式，因此 `@media print` 的样式会参与公式、表格和分页的测量。版心尺寸根据 `pdf_options` 的纸张大小和页边距计算。
 7. **主题 = 基础层 + 颜色层。** 版式、字体和分页不随主题变化。页眉页脚模板是独立文档，Mermaid 用 `themeVariables`，两者读不到页面的 CSS 变量，所以它们的颜色在 `md-to-pdf.config.js` 里按主题另写一份。
-8. **`verify.js` 按版心裁剪。** 空白页检测先用 `pdftotext -x -y -W -H` 裁到版心看文字；没有文字的页再用 `pdftoppm` 渲染同一块区域，所有像素相同才算空白，所以只放插图的页不会误报。页眉页脚在页边距内，不会算作内容；裁剪尺寸取自 `pdf_options.margin`，与排版共用同一份页边距。
+8. **`verify.js` 按版心裁剪。** 空白页检测先用 `pdftotext -x -y -W -H` 裁到版心看文字；没有文字的页再用 `pdftoppm` 渲染同一块区域，所有像素相同才算空白，所以只放插图的页不会误报。页眉页脚在页边距内，不会算作内容。默认从配置读取页边距，单独使用过 `pdf_options.margin` 的文档在验收时通过 `--margin` 传入对应值。
 9. **KaTeX 固定在 0.18.10。** `marked-katex-extension` 的 peer 范围是 `>=0.16 <0.19`，所以不能用 0.19；0.18.11 被维护者标为弃用，0.18.10 是范围内最新的可用版本。Mermaid 12 依赖 `katex ^0.18`，与根依赖共用同一份。
 10. **Mermaid 固定 `look: "classic"`，并把 `flowchart.wrappingWidth` 提到 400。** Mermaid 12 默认的 neo 外观带投影，投影会被栅格化成位图写进 PDF；默认的 `wrappingWidth`（200）还会把 `Markdown 源文件` 这样的短中文标签折成孤字。两项都由 `test/render.test.js` 里的 Mermaid 用例守住。布局引擎保持 Mermaid 12 的默认值 ELK。
 11. **渲染错误要能被检出。** Mermaid 逐块渲染，一张图出错只替换它自己，并印出“Mermaid 渲染失败”；KaTeX 因 `throwOnError: false` 把无法解析的公式印成红色源码，运行时在其前面加上“KaTeX 渲染失败”。转换本身仍然成功，`verify.js` 靠这两句话找出问题页。
@@ -63,7 +64,7 @@ Markdown
 
 17. **拆页的表两侧至少留两行。** 第一行 `break-after: avoid`，最后一行 `break-before: avoid`，Chromium 会遵守。没有它们时，拆页的表常在页底留下一行、或在页首留下最后一行：`test/fixtures/table-split.md` 有 16 张表，关掉这两条规则后，6 张拆页的表里有 2 张出现单行。表只放得下一行时，整张表移到下一页，页底多出一行的空白。
 
-18. **每篇文档的设置只在 `render.js` 里生效。** 页眉模板是 Chromium 单独渲染的页面，读不到正文，所以 `header_label` 必须在渲染前由脚本取出，再换一份页眉模板，原生 `md-to-pdf` 命令做不到。脚本用 `gray-matter` 读 frontmatter，和 `md-to-pdf` 一样关闭 JS 引擎，渲染文档不会执行文档里的代码。同名样式表（`report.css`）追加在主题样式表之后；`md-to-pdf` 的 `--stylesheet` 和 frontmatter 的 `stylesheet` 是替换，所以不用它们。`MD_HEADER_LABEL` 用 `??` 取默认值，设成空字符串可以隐藏标签。
+18. **仓库的渲染命令处理每篇文档的设置。** `gray-matter` 读取一次 frontmatter，JS frontmatter 引擎保持关闭。Chromium 单独渲染页眉，脚本在渲染前用 `header_label` 创建页眉模板。同名样式表（`report.css`）追加在主题样式表之后。`MD_HEADER_LABEL` 用 `??` 取默认值，设成空字符串可以隐藏标签。
 
 19. **`package.json` 的 `allowScripts` 放行 Puppeteer。** 新版 npm 默认拦截依赖的安装脚本，Puppeteer 下载 Chrome 的 postinstall 会被跳过，第一次渲染才报 `Could not find Chrome`。条目带版本号（`puppeteer@25.15.0`），升级 Puppeteer 时要同步更新。
 
@@ -82,13 +83,11 @@ Markdown
 
 ## 已知限制
 
-- `md-to-pdf` 5.2.5 没有 `--dest`，指定输出目录请用 `render:all`；原生命令只能写在 Markdown 旁边。
-- `basedir` 是静态服务的根目录：输入文件必须在其中，相对路径的图片也只能放在其下。
+- 仓库的渲染命令通过 `--outdir` 指定输出目录。原生 `md-to-pdf` CLI 将文件写在 Markdown 旁边。
+- `basedir` 是静态资源服务的根目录。输入文件和相对路径引用的图片须位于该目录下。渲染页的 URL 以编码后的文档目录为基准，保留含 `#`、`?` 和 `%` 的目录名。
 - 代码块使用 `pre-wrap`，Chromium 不对软折行的续行做悬挂缩进，建议单行不超过 100 字符。
 - `PAGE_COLORS`、`MERMAID_VARIABLES` 与 CSS 变量里的颜色各存一份，没有单一来源。改主题色时要同步修改，并重跑 `npm run check:contrast`。
 - 裸 `**` 检测会把代码示例里的 `**` 也算进去，此时用 `--allow-asterisks`。
 - `verify.js` 不检查版面：被拆开的数字、被压扁的列照样通过，Chromium 裁掉的溢出内容也不在 PDF 里。
 - 行内公式启用了 `marked-katex-extension` 的 `nonStandard`：`$...$` 前后不要求空格，`设$a$为常数`、`（$a$）`、`$a$；` 都能渲染。代价是同一行里成对的未转义 `$` 会被当成公式，`$5 … $10` 会变成公式，所以非公式的 `$` 必须写成 `\$`。标准规则要求开头 `$` 前是空格或行首、结尾 `$` 后是空白或 `，。：？！,.:`，不满足时公式不渲染也不报错，中文行文里很难避开，所以没有采用。
-- `md-to-pdf` 每次转换都会把扩展再登记到全局 `marked` 上，所以 `render.js` 在每个文件前用 `marked.setOptions(getDefaults())` 重置，避免批量渲染时扩展叠加。
 - `mermaid.min.js` 是自包含的打包文件，Mermaid 自己用的 KaTeX 编译在里面（12.2.0 内嵌 0.18.11），不受 `package.json` 里 `katex` 版本控制；要更新它只能升级 Mermaid。
-- `md-to-pdf` 在转换抛错时不会关闭它的静态服务，所以 `render.js` 结束时显式 `process.exit`，否则失败后进程不会退出。

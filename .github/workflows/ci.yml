@@ -26,3 +26,32 @@ jobs:
       - run: npm run check:contrast
       - run: npm run test:unit
       - run: npm audit --audit-level=high
+
+  render:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Install PDF test tools and fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y poppler-utils fonts-noto-core p7zip-full
+
+          font_dir="$HOME/.local/share/fonts"
+          mkdir -p "$font_dir/noto-sc" "$font_dir/sarasa"
+          css=$(curl -fsSL --retry 3 'https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+SC:wght@400;600;700')
+          grep -oE 'https://[^)]*\.ttf' <<< "$css" | while read -r url; do
+            curl -fsSL --retry 3 "$url" -o "$font_dir/noto-sc/${url##*/}"
+          done
+          sarasa="$RUNNER_TEMP/SarasaMonoSC.7z"
+          curl -fsSL --retry 3 'https://github.com/be5invis/Sarasa-Gothic/releases/download/v1.0.43/SarasaMonoSC-TTF-1.0.43.7z' -o "$sarasa"
+          7z e "$sarasa" "-o$font_dir/sarasa" 'SarasaMonoSC-Regular.ttf' 'SarasaMonoSC-Bold.ttf'
+          fc-cache -f
+          for family in 'Noto Sans SC' 'Noto Serif SC' 'Sarasa Mono SC'; do
+            fc-match -f '%{family}\n' "$family" | grep -F "$family"
+          done
+      - run: node --test test/render.test.js

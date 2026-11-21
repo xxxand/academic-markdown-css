@@ -57,7 +57,7 @@ npm run render:all -- a.md b.md --theme mono                                 # l
 
 每个文件默认以自己所在目录作为 `basedir`，图片等相对资源放在 Markdown 旁边即可；要引用上级目录的资源时，用 `--basedir` 指向包含所有输入文件的共同目录。KaTeX 字体已经内联，不受 `basedir` 影响。
 
-`npm run render` / `render:night` / `render:mono` 是 `md-to-pdf` 的原生命令：只能写在 Markdown 旁边，文件不在项目目录内时要自己加 `--basedir <文件所在目录>`，也不支持下面“每篇文档的设置”里的同名样式表和 `header_label`。
+`npm run render`、`render:night` 和 `render:mono` 使用同一渲染器，支持相同的参数和每篇文档的设置。需要 `md-to-pdf` 原生 CLI 选项时，可直接运行 `npx md-to-pdf --config-file md-to-pdf.config.js 文件.md`。
 
 WSL/CI 的非登录 shell 里先加载 nvm：
 
@@ -84,7 +84,7 @@ MD_HEADER_LABEL="课程笔记" npm run render:all -- notes/    # frontmatter 里
 MD_HEADER_LABEL="" npm run render:all -- notes/            # 不显示右侧标签
 ```
 
-不要用 `md-to-pdf` 自带的 `--stylesheet`，也不要在 frontmatter 里写 `stylesheet:` 或 `css:`：它们是替换而不是追加，会把基础主题（`css` 则是内联的 KaTeX 字体）一起换掉。
+使用同名样式表调整版式。项目的渲染命令读取 frontmatter 中的 `document_title`、`header_label`、`body_class` 和 `pdf_options`。PDF 的输出位置由命令参数决定。
 
 ## 主题
 
@@ -245,6 +245,7 @@ PDF 的 Title 取自第一个 `h1`；Chromium 不写入 Author、Subject、Keywo
 
 ```bash
 npm run verify -- dist/      # 检查 PDF：Type 3 字体、裸 **、Mermaid/KaTeX 渲染错误、空白页
+npm run verify -- --margin "8mm 20mm 22mm" dist/paper.pdf  # 按自定义页边距检查空白页
 npm run build:all            # 重新生成三份示例 PDF
 npm run verify:examples      # 检查三份示例 PDF，并要求嵌入 KaTeX 字体
 npm test                     # 全部测试：需要 Chromium、字体和 poppler

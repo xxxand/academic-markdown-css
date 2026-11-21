@@ -152,7 +152,8 @@ function escapeHtml(value) {
   return value
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;");
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
 }
 
 // Render code blocks ourselves so marked 5+ no longer relies on the removed
@@ -242,7 +243,12 @@ ${this.parser.parse(token.tokens)}
 // Mermaid 12 defaults to the neo look, whose drop shadows are rasterised into
 // the PDF, so the classic look is kept. Its default wrappingWidth (200) also
 // breaks short CJK labels such as "Markdown 源文件" into a lone last character.
-const pageRuntime = `
+function buildPageRuntimeScript({ contentWidth, contentHeight } = {
+  contentWidth: `${CONTENT_WIDTH_MM}mm`,
+  contentHeight: CONTENT_HEIGHT_PX,
+}) {
+  const width = typeof contentWidth === "number" ? `${contentWidth}px` : contentWidth;
+  const pageRuntime = `
   await document.fonts.ready;
 
   function failBlock(block, error) {
@@ -291,9 +297,10 @@ const pageRuntime = `
     formula.insertAdjacentText("beforebegin", "KaTeX 渲染失败：");
   });
 
-  var previousWidth = document.body.style.width;
-  document.body.style.width = ${JSON.stringify(`${CONTENT_WIDTH_MM}mm`)};
-  var pageHeight = ${CONTENT_HEIGHT_PX};
+  var root = document.documentElement;
+  var previousWidth = root.style.width;
+  root.style.width = ${JSON.stringify(width)};
+  var pageHeight = ${contentHeight};
 
   document.querySelectorAll(".katex-display").forEach(function (display) {
     var formula = display.firstElementChild;
@@ -365,9 +372,10 @@ const pageRuntime = `
     }
   });
 
-  document.body.style.width = previousWidth;
+  root.style.width = previousWidth;
 `;
-const pageRuntimeUrl = "data:text/javascript;base64," + Buffer.from(pageRuntime, "utf8").toString("base64");
+  return { type: "module", url: "data:text/javascript;base64," + Buffer.from(pageRuntime, "utf8").toString("base64") };
+}
 
 // The running header: the document title on the left and a short label on the right.
 function buildHeaderTemplate(label) {
@@ -410,19 +418,8 @@ function buildHeaderTemplate(label) {
   `;
 }
 
-// Generic configuration: works with any Markdown file in this project.
-module.exports = {
-  stylesheet: [
-    path.resolve(__dirname, "academic-markdown.css"),
-    ...(NIGHT
-      ? [path.resolve(__dirname, "academic-markdown-night.css")]
-      : MONO
-        ? [path.resolve(__dirname, "academic-markdown-mono.css")]
-        : []),
-  ],
-  css: katexCss,
-  page_media_type: "print",
-  marked_extensions: [
+function createMarkedExtensions() {
+  return [
     markedKatex({
       throwOnError: false,
       errorColor: KATEX_ERROR_COLOR,
@@ -433,8 +430,11 @@ module.exports = {
     codeExtension,
     markedCjkFriendly(),
     markedFootnote({ description: "脚注", headingClass: "footnotes-title", backRefLabel: "返回引用处 {0}" }),
-  ],
-  script: [
+  ];
+}
+
+function buildPageScripts(size) {
+  return [
     {
       content: `
         document.documentElement.lang = "zh-CN";
@@ -511,8 +511,24 @@ module.exports = {
       `,
     },
     { path: MERMAID_BUNDLE },
-    { type: "module", url: pageRuntimeUrl },
+    buildPageRuntimeScript(size),
+  ];
+}
+
+// Generic configuration: works with any Markdown file in this project.
+module.exports = {
+  stylesheet: [
+    path.resolve(__dirname, "academic-markdown.css"),
+    ...(NIGHT
+      ? [path.resolve(__dirname, "academic-markdown-night.css")]
+      : MONO
+        ? [path.resolve(__dirname, "academic-markdown-mono.css")]
+        : []),
   ],
+  css: katexCss,
+  page_media_type: "print",
+  marked_extensions: createMarkedExtensions(),
+  script: buildPageScripts(),
   pdf_options: {
     format: "A4",
     printBackground: true,
@@ -551,5 +567,7 @@ module.exports = {
   },
 };
 
-// scripts/render.js uses this to give a document its own header label.
 module.exports.buildHeaderTemplate = buildHeaderTemplate;
+module.exports.buildPageScripts = buildPageScripts;
+module.exports.createMarkedExtensions = createMarkedExtensions;
+module.exports.escapeHtml = escapeHtml;
