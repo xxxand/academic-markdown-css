@@ -57,3 +57,4 @@ KaTeX 不是完整的 LaTeX。可以用 `aligned`、`cases`、`pmatrix`、`\tag{
 - 需要强制换页时写 `<div class="page-break"></div>`。除此之外，只用 `<details><summary>` 这一种原始 HTML。
 - 不要使用 emoji。
 - 正文里不要出现字面的 `**`（例如讲 Markdown 语法时），要展示就放进代码里。
+- 表示范围时，同一段里不要出现两个未转义的 `~`：GFM 会把中间文字当成删除线（`4~5 … 5~6`）；写成 `4\~5 … 5\~6`，删除线只用 `~~文字~~`。
