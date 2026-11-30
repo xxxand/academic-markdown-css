@@ -25,8 +25,8 @@
 
 ```bash
 npm install
-npm run render:all -- path/to/paper.md   # 渲染自己的文档，PDF 写在 Markdown 旁边；同名 PDF 会被覆盖
-npm run build                            # 可选：渲染示例，用来确认环境正常
+npm run render -- path/to/paper.md   # 渲染自己的文档，PDF 写在 Markdown 旁边；同名 PDF 会被覆盖
+npm run build                        # 可选：渲染示例，用来确认环境正常
 ```
 
 `npm run build` 渲染浅色版 `example.md`，生成 `example.pdf`，用来确认浏览器和字体都装好了。夜间和黑白示例：
@@ -47,13 +47,15 @@ npx puppeteer browsers list             # 查看已安装的浏览器及路径
 
 ## 渲染自己的文档
 
-推荐用 `render:all`。文件放在哪里都可以，PDF 默认写在 Markdown 旁边：
+推荐用 `render`，默认输出浅色主题。文件放在哪里都可以，PDF 默认写在 Markdown 旁边：
 
 ```bash
-npm run render:all -- ~/notes/paper.md --theme night --outdir ~/notes/pdf   # 仓库外的文件，输出到另一个目录
-npm run render:all -- docs/ --outdir dist                                    # 目录下所有 *.md
-npm run render:all -- a.md b.md --theme mono                                 # light / night / mono
+npm run render -- ~/notes/paper.md --outdir ~/notes/pdf   # 仓库外的文件，输出到另一个目录
+npm run render -- docs/ --outdir dist                     # 目录下所有 *.md
+npm run render -- a.md b.md                               # 多篇文档
 ```
+
+需要夜间或黑白版时，用 `render:night`、`render:mono`，或给 `render` 加 `--theme night` / `--theme mono`。
 
 每个文件默认以自己所在目录作为 `basedir`，图片等相对资源放在 Markdown 旁边即可；要引用上级目录的资源时，用 `--basedir` 指向包含所有输入文件的共同目录。KaTeX 字体已经内联，不受 `basedir` 影响。
 
@@ -63,14 +65,14 @@ WSL/CI 的非登录 shell 里先加载 nvm：
 
 ```bash
 source "$HOME/.nvm/nvm.sh"
-npm run render:all -- path/to/your-file.md
+npm run render -- path/to/your-file.md
 ```
 
 ### 每篇文档的设置
 
 - **页眉标题**：默认取第一个 `h1`，过长时以省略号截断。想用短标题，在 frontmatter 里写 `document_title`。
 - **页眉标签**：页眉右侧默认是 `ACADEMIC NOTES`。在 frontmatter 里写 `header_label`，每篇文档各用各的；批量渲染时用环境变量 `MD_HEADER_LABEL` 给所有文档设同一个。优先级是 frontmatter、环境变量、默认值；设成空字符串则不显示。
-- **同名样式表**：`report.md` 旁边有 `report.css` 时，`render:all` 会把它加在主题样式表之后，只影响这一篇。
+- **同名样式表**：`report.md` 旁边有 `report.css` 时，`render` 会把它加在主题样式表之后，只影响这一篇。
 
 ```markdown
 ---
@@ -80,8 +82,8 @@ header_label: 机器人学导论
 ```
 
 ```bash
-MD_HEADER_LABEL="课程笔记" npm run render:all -- notes/    # frontmatter 里没写 header_label 的文档
-MD_HEADER_LABEL="" npm run render:all -- notes/            # 不显示右侧标签
+MD_HEADER_LABEL="课程笔记" npm run render -- notes/    # frontmatter 里没写 header_label 的文档
+MD_HEADER_LABEL="" npm run render -- notes/            # 不显示右侧标签
 ```
 
 使用同名样式表调整版式。项目的渲染命令读取 frontmatter 中的 `document_title`、`header_label`、`body_class` 和 `pdf_options`。PDF 的输出位置由命令参数决定。
@@ -218,7 +220,7 @@ fc-list | grep -i "Sarasa Mono SC"
 ```
 
 - 脚注统一印在文末，不在当页页底（Chromium 不支持页底脚注）。定义写在哪里不影响渲染。
-- 引用与定义要成对。`render:all` 会在渲染前警告缺少定义、没有被引用、重复定义的标签，以及单独成段的 `<sup>数字</sup>`；警告不会中止渲染。
+- 引用与定义要成对。`render` 会在渲染前警告缺少定义、没有被引用、重复定义的标签，以及单独成段的 `<sup>数字</sup>`；警告不会中止渲染。
 - `<sup>1</sup>` 不会报错，PDF 也能生成，但它只是普通文字，不会进入“脚注”区。
 - 脚注区的标题固定为“脚注”，页脚固定为“第 N 页 / 共 M 页”，页面语言固定为 `zh-CN`；本项目面向中文文档，英文文档会带着这些中文文字。
 

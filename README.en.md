@@ -25,8 +25,8 @@ Chinese-first A4 academic PDF themes · light / night / monochrome
 
 ```bash
 npm install
-npm run render:all -- path/to/paper.md   # render your own document; the PDF is written next to the Markdown file, replacing a PDF of the same name
-npm run build                            # optional: render the example to check that the environment works
+npm run render -- path/to/paper.md   # render your own document; the PDF is written next to the Markdown file, replacing a PDF of the same name
+npm run build                        # optional: render the example to check that the environment works
 ```
 
 `npm run build` renders the light version of `example.md` to `example.pdf`, which confirms that the browser and fonts are installed. Night and monochrome examples:
@@ -47,13 +47,15 @@ Browsers are cached in `~/.cache/puppeteer`; change that with `PUPPETEER_CACHE_D
 
 ## Rendering Your Own Document
 
-Use `render:all`. The file can live anywhere, and the PDF is written next to the Markdown file by default:
+Use `render`, which outputs the light theme by default. The file can live anywhere, and the PDF is written next to the Markdown file by default:
 
 ```bash
-npm run render:all -- ~/notes/paper.md --theme night --outdir ~/notes/pdf   # a file outside this repo, PDF in another directory
-npm run render:all -- docs/ --outdir dist                                    # every *.md in the directory
-npm run render:all -- a.md b.md --theme mono                                 # light / night / mono
+npm run render -- ~/notes/paper.md --outdir ~/notes/pdf   # a file outside this repo, PDF in another directory
+npm run render -- docs/ --outdir dist                     # every *.md in the directory
+npm run render -- a.md b.md                               # several documents
 ```
+
+For the night or monochrome version, use `render:night` or `render:mono`, or pass `--theme night` / `--theme mono` to `render`.
 
 Each file's own directory is its `basedir` by default, so images and other relative assets can sit next to the Markdown file. To reference assets in a parent directory, pass `--basedir` with a common directory that contains every input. KaTeX fonts are inlined, so `basedir` does not affect maths fonts.
 
@@ -63,14 +65,14 @@ In a non-interactive WSL/CI shell, load nvm first:
 
 ```bash
 source "$HOME/.nvm/nvm.sh"
-npm run render:all -- path/to/your-file.md
+npm run render -- path/to/your-file.md
 ```
 
 ### Per-document settings
 
 - **Header title**: the first `h1` by default, truncated with an ellipsis when it is too long. Set `document_title` in the frontmatter for a shorter one.
 - **Header label**: the right side of the running header defaults to `ACADEMIC NOTES`. Set `header_label` in the frontmatter to give each document its own; use the `MD_HEADER_LABEL` environment variable to give every document in a batch the same one. Precedence: frontmatter, environment variable, default. An empty string hides the label.
-- **Sibling stylesheet**: when `report.css` sits next to `report.md`, `render:all` adds it after the theme's stylesheets, for that document only.
+- **Sibling stylesheet**: when `report.css` sits next to `report.md`, `render` adds it after the theme's stylesheets, for that document only.
 
 ```markdown
 ---
@@ -80,8 +82,8 @@ header_label: Robotics
 ```
 
 ```bash
-MD_HEADER_LABEL="Course notes" npm run render:all -- notes/    # for documents without header_label
-MD_HEADER_LABEL="" npm run render:all -- notes/                # hide the right-hand label
+MD_HEADER_LABEL="Course notes" npm run render -- notes/    # for documents without header_label
+MD_HEADER_LABEL="" npm run render -- notes/                # hide the right-hand label
 ```
 
 Use a sibling stylesheet to customize the layout. The project's render commands read `document_title`, `header_label`, `body_class`, and `pdf_options` from frontmatter. The command arguments determine where the PDF is written.
@@ -218,7 +220,7 @@ Wrong: knowledge-intensive tasks.<sup>1</sup>
 ```
 
 - Notes are always printed at the end of the document, not at the foot of the page (Chromium does not support page-foot footnotes). Where the definitions are written does not affect rendering.
-- References and definitions must pair up. `render:all` warns before rendering about a reference without a definition, a definition that is never referenced, a duplicated label, and a `<sup>number</sup>` paragraph; warnings do not stop the render.
+- References and definitions must pair up. `render` warns before rendering about a reference without a definition, a definition that is never referenced, a duplicated label, and a `<sup>number</sup>` paragraph; warnings do not stop the render.
 - `<sup>1</sup>` raises no error and the PDF is still produced, but it is plain text and never reaches the "脚注" section.
 - The heading of that section is fixed to "脚注", the footer to "第 N 页 / 共 M 页", and the page language to `zh-CN`. The project targets Chinese documents, so an English document carries these Chinese strings.
 
