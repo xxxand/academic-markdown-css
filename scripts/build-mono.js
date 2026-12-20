@@ -13,8 +13,10 @@ const output = path.join(root, "example-mono.pdf");
 
 const markdown = replaceExact(fs.readFileSync(source, "utf8"), [
   ["assets/example-figure.svg", "assets/example-figure-mono.svg"],
-  ["配色取自 University of Cambridge 官方色板。", "配色采用黑白主题：纯白底、黑灰文字与中性灰层级。"],
-  ["示意图使用 Cambridge 色板。", "示意图使用黑白灰配色。"],
+  [
+    "浅色版使用 lgzip「风控白」：暖白纸面、深色正文与靛蓝强调。",
+    "黑白版沿用「风控白」的明度层级，配合纯白纸面与中性灰。",
+  ],
 ]);
 
 (async () => {

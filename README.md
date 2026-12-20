@@ -92,18 +92,21 @@ MD_HEADER_LABEL="" npm run render -- notes/            # 不显示右侧标签
 
 | 主题 | 构建 | 渲染 | 背景 | 正文 | 强调 / 链接 |
 |---|---|---|---|---|---|
-| 浅色 / 默认 | `npm run build` | `npm run render` | `#ffffff` | `#232830` | `#133844` |
-| 夜间 | `npm run build:night` | `npm run render:night` | `#0b1b23` | `#e8f0f4` | `#8ecae6` |
-| 黑白 | `npm run build:mono` | `npm run render:mono` | `#ffffff` | `#111111` | `#000000` |
+| 浅色 / 风控白 | `npm run build` | `npm run render` | `#faf9f5` | `#141413` | `#4658a8` |
+| 夜间 / 封号灰 | `npm run build:night` | `npm run render:night` | `#191919` | `#efefef` | `#8d9be3` |
+| 黑白 / 风控白灰度版 | `npm run build:mono` | `npm run render:mono` | `#ffffff` | `#141414` | `#000000` |
 
-夜间和黑白主题只叠加颜色，版式、字体和分页与浅色主题共用。
+配色和字体分工参考 [lgzip 阅读排版](https://www.luogu.zip/article/s4fjzngw)。三套主题共用 A4 版式、字体栈和行高：正文 1.8、代码块 1.65、一级至四级标题 1.35–1.5。
 
 ## 环境与字体
 
 - Node.js >= 22.12
 - Noto Serif SC / Noto Sans SC：静态 TTF，建议 400 / 600 / 700
 - Noto Sans：希腊字母、上下标等符号回退，通常随 `fonts-noto-core` 安装
-- Sarasa Mono SC：代码字体，TTF
+- Lora：西文正文；Source Serif 4：西文标题；Geist：页眉页脚和图表的西文
+- Cascadia Code / Maple Mono NF CN：代码的西文 / 中文。未安装时可用 Sarasa Mono SC 回退
+
+Lora、Source Serif 4、Geist 和 Cascadia Code 的静态 TTF 可从 [`@expo-google-fonts`](https://www.npmjs.com/org/expo-google-fonts) 中的同名字体包获取；Maple Mono 使用 [NF CN 版](https://github.com/subframe7536/maple-font/releases)。将 TTF 放入 `~/.local/share/fonts/` 后运行 `fc-cache -f`。未安装西文字体时，正文和标题回退到 Noto Serif SC，页眉页脚和图表回退到 Noto Sans SC。
 
 **必须使用静态 TTF。** `NotoSerifSC[wght].ttf` 这类可变字体在 Chrome/Skia 导出时仍会退化为 Type 3；`fonts-noto-cjk` 的 CFF/OTC 也会。Type 3 会让体积约大一倍，并影响印刷预检和部分 RIP。
 
@@ -134,7 +137,7 @@ fc-list | grep -i "Sarasa Mono SC"
 
 ## 自定义
 
-- `academic-markdown.css`：基础版式与浅色主题；字体栈在 `--font-serif`、`--font-sans`、`--font-mono`
+- `academic-markdown.css`：基础版式与浅色主题；字体栈在 `--font-reading`、`--font-serif`、`--font-sans`、`--font-mono`
 - `academic-markdown-night.css` / `academic-markdown-mono.css`：夜间 / 黑白配色覆盖层
 - `md-to-pdf.config.js`：页边距（`PAGE`）、页眉页脚、Mermaid、分页阈值
 - `md-to-pdf.night.config.js` / `md-to-pdf.mono.config.js`：主题入口
@@ -239,7 +242,7 @@ PDF 的 Title 取自第一个 `h1`；Chromium 不写入 Author、Subject、Keywo
 
 ## 可访问性
 
-- 正文对比度：浅色 14.81:1，夜间 15.23:1，黑白 18.88:1
+- 正文对比度：浅色 17.50:1，夜间 15.29:1，黑白 18.42:1
 - 链接保持下划线；Alerts 有类型标题，Diff 保留 `+` / `-`，不只看颜色
 - 运行 `npm run check:contrast` 检查三套主题的关键色对
 

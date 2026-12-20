@@ -2,41 +2,37 @@
    Academic Markdown stylesheet — night mode
    Same layout as academic-markdown.css; loaded after it as a colour layer.
 
-   WCAG 2.2 AA checks (normal text >= 4.5:1, large text and graphics >= 3:1):
-   body text #e8f0f4 on #0b1b23 ......... 15.23:1
-   muted text #a8c0cc on #0b1b23 ........ 9.27:1
-   links #8ecae6 on #0b1b23 ............. 9.82:1
-   alert text #e8f0f4 on #132a34 ........ 12.92:1
-   diff additions #9ed8c8 on #102b26 ..... 9.3:1
-   diff deletions #ff9aa8 on #2a1a20 ..... 8.2:1
-   borders #6f8b98 on #0b1b23 ............ 4.87:1
+   Claude palette: https://www.luogu.zip/article/s4fjzngw
    ========================================================================== */
 
 :root {
-  --night-bg: #0b1b23;
-  --night-surface: #132a34;
-  --night-surface-deep: #0f222b;
-  --night-text: #e8f0f4;
-  --night-muted: #a8c0cc;
-  --night-accent: #8ecae6;
-  --night-accent-strong: #c6e6f3;
-  --night-mint: #9ed8c8;
-  --night-warm: #f2c7a2;
-  --night-warning: #f5c77e;
-  --night-danger: #ff9aa8;
-  --night-border: #4f6b78;
-  --night-border-strong: #6f8b98;
+  --night-bg: #191919;
+  --night-surface: #262626;
+  --night-text: #efefef;
+  --night-muted: #9c9c9c;
+  --night-accent: #8d9be3;
+  --night-accent-strong: #c5b4ed;
+  --night-success: #a3b886;
+  --night-warning: #cbab71;
+  --night-danger: #d19a97;
+  --night-border: #303030;
+  --night-border-strong: #777777;
 
   /* Reuse the base stylesheet's semantic variables. */
+  --paper: var(--night-bg);
   --ink: var(--night-text);
-  --ink-soft: var(--night-muted);
   --muted: var(--night-muted);
   --accent: var(--night-accent);
-  --rule: var(--night-accent);
+  --rule: var(--night-border-strong);
   --rule-light: var(--night-border);
   --link-rule: var(--night-border-strong);
   --wash: var(--night-surface);
-  --code-bg: var(--night-surface-deep);
+  --card: #1f1f1f;
+  --code-bg: #1c1c1c;
+  --code-border: #252525;
+  --inline-code-bg: #2c2c2c;
+  --mark-bg: #2a2a2a;
+  --selection: #efefef29;
 }
 
 html,
@@ -92,8 +88,8 @@ a {
 }
 
 mark {
-  background: var(--night-warm);
-  color: var(--night-bg);
+  background: var(--mark-bg);
+  color: var(--night-text);
 }
 
 kbd {
@@ -116,7 +112,7 @@ blockquote {
 
 /* Inline code and code blocks */
 body code {
-  background: var(--night-surface-deep);
+  background: var(--inline-code-bg);
   color: var(--night-text);
 }
 
@@ -131,8 +127,8 @@ table code {
 }
 
 pre {
-  background: var(--night-surface-deep);
-  border-color: var(--night-border);
+  background: var(--code-bg);
+  border-color: var(--code-border);
   border-left-color: var(--night-accent);
   color: var(--night-text);
 }
@@ -153,14 +149,14 @@ body pre .hljs-template-variable {
 body pre .hljs-string,
 body pre .hljs-regexp,
 body pre .hljs-attr {
-  color: var(--night-mint);
+  color: var(--night-success);
 }
 
 body pre .hljs-number,
 body pre .hljs-literal,
 body pre .hljs-variable,
 body pre .hljs-operator {
-  color: var(--night-warm);
+  color: var(--night-warning);
 }
 
 body pre .hljs-title,
@@ -185,7 +181,7 @@ table thead th {
 
 table thead th,
 table tbody tr:last-child td {
-  border-color: var(--night-accent);
+  border-color: var(--rule);
 }
 
 table caption {
@@ -215,32 +211,32 @@ details p {
 
 .alert-note {
   --alert-color: var(--night-accent);
-  --alert-bg: #102b37;
+  --alert-bg: var(--card);
   --alert-border: var(--night-border);
 }
 
 .alert-tip {
-  --alert-color: var(--night-mint);
-  --alert-bg: #0f2b2a;
+  --alert-color: var(--night-success);
+  --alert-bg: var(--card);
   --alert-border: var(--night-border);
 }
 
 .alert-important {
-  --alert-color: var(--night-warm);
-  --alert-bg: #2a1a20;
-  --alert-border: #6f4b55;
+  --alert-color: var(--night-accent-strong);
+  --alert-bg: var(--card);
+  --alert-border: var(--night-border);
 }
 
 .alert-warning {
   --alert-color: var(--night-warning);
-  --alert-bg: #2b2417;
-  --alert-border: #6f5c3a;
+  --alert-bg: var(--card);
+  --alert-border: var(--night-border);
 }
 
 .alert-caution {
   --alert-color: var(--night-danger);
-  --alert-bg: #2a1a20;
-  --alert-border: #6f4b55;
+  --alert-bg: var(--card);
+  --alert-border: var(--night-border);
 }
 
 .alert-title {
@@ -254,38 +250,27 @@ pre.mermaid {
 }
 
 pre.mermaid.mermaid-error {
-  background: #2a1a20;
-  border-color: #6f4b55;
+  background: #352626;
+  border-color: var(--night-border);
   border-left-color: var(--night-danger);
   color: var(--night-danger);
 }
 
 /* Diff */
 body pre .hljs-addition {
-  color: var(--night-mint);
-  background: #102b26;
+  color: var(--night-success);
+  background: #293024;
 }
 
 body pre .hljs-deletion {
   color: var(--night-danger);
-  background: #2a1a20;
+  background: #352626;
 }
 
 body pre .hljs-meta {
   color: var(--night-muted);
 }
 
-::selection {
-  background: var(--night-accent);
-  color: var(--night-bg);
-}
-
-@media print {
-  a {
-    color: var(--night-accent);
-  }
-}
-
 @page {
-  background: #0b1b23;
+  background: #191919;
 }

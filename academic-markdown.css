@@ -1,29 +1,52 @@
 /* ==========================================================================
    Academic Markdown stylesheet
    A serif, book-like layout for A4 PDF output via md-to-pdf.
-   Body and headings use Noto Serif SC / Noto Sans SC; code uses Sarasa Mono SC.
-
-   Colour palette: University of Cambridge brand colours
-   Source: https://www.cam.ac.uk/brand-resources/guidelines/colour
-   Slate 4 #232830 (text) · Slate 3 #546072 · Slate 2 #B5BDC8
-   Slate 1 #ECEEF1 (surfaces) · Cambridge Dark Blue #133844 (accent)
-   Dark Cherry #911449 · Dark Green #13553A · Dark Indigo #29347A
+   Typography and ivory palette: https://www.luogu.zip/article/s4fjzngw
    ========================================================================== */
 
-:root {
-  --font-serif: "Noto Serif SC", "Noto Serif CJK SC", "Noto Sans", serif;
-  --font-sans: "Noto Sans SC", "Noto Sans CJK SC", "Noto Sans", sans-serif;
-  --font-mono: "Sarasa Mono SC", "Noto Sans Mono CJK SC", monospace;
+/* Match Cascadia's Latin advance to half of a Maple Mono CJK cell. */
+@font-face {
+  font-family: "Cascadia Code Aligned";
+  src: local("Cascadia Code Regular"), local("CascadiaCode-Regular");
+  font-weight: 400;
+  size-adjust: 102.4%;
+}
 
-  --ink: #232830;
-  --ink-soft: #546072;
-  --muted: #546072;
-  --accent: #133844;
-  --rule: #232830;
-  --rule-light: #8a949e;
-  --link-rule: #6f7b86;
-  --wash: #eceef1;
-  --code-bg: #eceef1;
+@font-face {
+  font-family: "Cascadia Code Aligned";
+  src: local("Cascadia Code SemiBold"), local("CascadiaCode-SemiBold");
+  font-weight: 600;
+  size-adjust: 102.4%;
+}
+
+@font-face {
+  font-family: "Cascadia Code Aligned";
+  src: local("Cascadia Code Bold"), local("CascadiaCode-Bold");
+  font-weight: 700;
+  size-adjust: 102.4%;
+}
+
+:root {
+  --font-serif: "Source Serif 4", "Noto Serif SC", "Noto Serif CJK SC", "Noto Sans", serif;
+  --font-reading: "Lora", var(--font-serif);
+  --font-sans: "Geist", "Noto Sans SC", "Noto Sans CJK SC", "Noto Sans", sans-serif;
+  --font-mono: "Cascadia Code Aligned", "Cascadia Code", "Maple Mono NF CN", "Sarasa Mono SC", "Noto Sans Mono CJK SC", monospace;
+
+  --paper: #faf9f5;
+  --ink: #141413;
+  --muted: #5e5d59;
+  --accent: #4658a8;
+  --rule: #141413;
+  --rule-light: #e8e6dc;
+  --link-rule: #757dad;
+  --card: #ffffff;
+  --wash: #f0eee6;
+  --code-bg: #f5f4ed;
+  --code-border: #e8e6dc;
+  --inline-code-bg: #f0eee6;
+  --mark-bg: #ebe9e0;
+  --selection: #1414131f;
+  --reading-leading: 1.8;
 }
 
 * {
@@ -37,11 +60,11 @@ html {
 body {
   margin: 0;
   padding: 0;
-  background: #fff;
+  background: var(--paper);
   color: var(--ink);
-  font-family: var(--font-serif);
+  font-family: var(--font-reading);
   font-size: 10.5pt;
-  line-height: 1.8;
+  line-height: var(--reading-leading);
   text-align: justify;
   overflow-wrap: anywhere;
   font-kerning: normal;
@@ -58,7 +81,8 @@ h3,
 h4,
 h5,
 h6 {
-  color: #232830;
+  color: var(--ink);
+  font-family: var(--font-serif);
   break-after: avoid-page;
   page-break-after: avoid;
 }
@@ -68,10 +92,9 @@ h1 {
   padding: 1.1em 0 1em;
   border-top: 4pt double var(--rule);
   border-bottom: 0.7pt solid var(--rule);
-  font-family: var(--font-serif);
   font-size: 20.5pt;
-  font-weight: 700;
-  line-height: 1.4;
+  font-weight: 600;
+  line-height: 1.35;
   letter-spacing: 0.055em;
   text-align: center;
 }
@@ -86,37 +109,31 @@ h2 {
   margin: 1.7em 0 0.8em;
   padding-bottom: 0.32em;
   border-bottom: 0.75pt solid var(--rule-light);
-  font-family: var(--font-sans);
   font-size: 15pt;
-  font-weight: 700;
-  line-height: 1.5;
+  font-weight: 600;
+  line-height: 1.4;
   letter-spacing: 0.015em;
 }
 
 h3 {
   margin: 1.55em 0 0.55em;
-  font-family: var(--font-sans);
   font-size: 12.3pt;
   font-weight: 600;
-  line-height: 1.55;
-  color: #232830;
+  line-height: 1.45;
 }
 
 h4 {
   margin: 1.3em 0 0.45em;
   padding-left: 0.6em;
   border-left: 2pt solid var(--rule-light);
-  font-family: var(--font-sans);
   font-size: 10.8pt;
   font-weight: 600;
-  line-height: 1.55;
-  color: #232830;
+  line-height: 1.5;
 }
 
 h5 {
   margin: 1.2em 0 0.35em;
   padding: 0;
-  font-family: var(--font-sans);
   font-size: 10.5pt;
   font-weight: 600;
 }
@@ -125,7 +142,6 @@ h6 {
   margin: 1em 0 0.3em;
   padding: 0;
   color: var(--muted);
-  font-family: var(--font-sans);
   font-size: 10pt;
   font-weight: 600;
 }
@@ -143,7 +159,6 @@ p {
 
 strong {
   font-weight: 700;
-  color: #232830;
 }
 
 a {
@@ -154,17 +169,17 @@ a {
 
 mark {
   padding: 0 0.12em;
-  background: #d1f9f1;
-  color: #232830;
+  background: var(--mark-bg);
+  color: var(--ink);
 }
 
 kbd {
   padding: 0.05em 0.3em;
-  background: #ffffff;
+  background: var(--card);
   border: 0.5pt solid var(--link-rule);
   border-bottom-width: 1.1pt;
   border-radius: 2px;
-  color: #232830;
+  color: var(--ink);
   font-family: var(--font-mono);
   font-size: 0.82em;
 }
@@ -247,11 +262,8 @@ blockquote {
   background: var(--wash);
   border: 0.5pt solid var(--rule-light);
   border-left: 3pt solid var(--accent);
-  color: #232830;
-  font-family: var(--font-serif);
   font-size: 9.9pt;
   font-style: normal;
-  line-height: 1.75;
   break-inside: avoid;
   page-break-inside: avoid;
 }
@@ -281,26 +293,33 @@ blockquote ol {
 
 body code {
   padding: 0.06em 0.28em;
-  background: var(--wash);
+  background: var(--inline-code-bg);
   border: 0;
   border-radius: 2px;
-  color: #232830;
+  color: var(--ink);
   font-family: var(--font-mono);
-  font-size: 0.86em;
+  font-size: 0.875em;
   overflow-wrap: break-word;
+}
+
+body code,
+pre:not(.mermaid),
+kbd {
+  font-variant-ligatures: none;
+  font-feature-settings: "calt" 0, "liga" 0;
 }
 
 pre {
   margin: 1em 0 1.2em;
   padding: 0.85em 0.9em;
   background: var(--code-bg);
-  border: 0.5pt solid var(--rule-light);
-  border-left: 2.5pt solid #546072;
+  border: 0.5pt solid var(--code-border);
+  border-left: 2.5pt solid var(--accent);
   border-radius: 2px;
-  color: #232830;
+  color: var(--ink);
   font-family: var(--font-mono);
   font-size: 8.2pt;
-  line-height: 1.62;
+  line-height: 1.65;
   text-align: left;
   white-space: pre-wrap;
   overflow-wrap: break-word;
@@ -331,7 +350,7 @@ body pre code.hljs {
 
 body pre .hljs-comment,
 body pre .hljs-quote {
-  color: #546072;
+  color: var(--muted);
   font-style: normal;
 }
 
@@ -340,37 +359,33 @@ body pre .hljs-selector-tag,
 body pre .hljs-type,
 body pre .hljs-template-tag,
 body pre .hljs-template-variable {
-  color: #911449;
+  color: #a51d2d;
   font-weight: 600;
 }
 
 body pre .hljs-string,
 body pre .hljs-regexp,
 body pre .hljs-attr {
-  color: #13553a;
+  color: #164d2d;
 }
 
 body pre .hljs-number,
 body pre .hljs-literal,
 body pre .hljs-variable,
 body pre .hljs-operator {
-  color: #29347a;
+  color: #005589;
 }
 
 body pre .hljs-title,
 body pre .hljs-title.function_,
 body pre .hljs-section {
-  color: #133844;
+  color: #60418b;
   font-weight: 600;
 }
 
 body pre .hljs-built_in,
 body pre .hljs-symbol {
-  color: #911449;
-}
-
-body pre .hljs-meta {
-  color: #546072;
+  color: #a51d2d;
 }
 
 /* Inline code inside headings and tables is kept quiet. */
@@ -481,7 +496,7 @@ table thead th {
   border-top: 1.4pt solid var(--rule);
   border-bottom: 0.7pt solid var(--rule);
   background: transparent;
-  color: #232830;
+  color: var(--ink);
   font-family: var(--font-sans);
   font-size: calc(var(--table-size) - 0.1pt);
   font-weight: 600;
@@ -570,7 +585,7 @@ dl {
 }
 
 dt {
-  color: #232830;
+  color: var(--ink);
   font-family: var(--font-sans);
   font-weight: 600;
 }
@@ -582,7 +597,7 @@ dd {
 details {
   margin: 0.9em 0;
   padding: 0.75em 1em 0.8em 1.1em;
-  background: #eceef1;
+  background: var(--wash);
   border: 0.5pt solid var(--rule-light);
   border-left: 2.5pt solid var(--accent);
   break-inside: avoid;
@@ -590,7 +605,7 @@ details {
 }
 
 summary {
-  color: #232830;
+  color: var(--ink);
   font-family: var(--font-sans);
   font-size: 9.9pt;
   font-weight: 600;
@@ -621,43 +636,36 @@ details p {
   margin: 1.1em 0 1.3em;
   padding: 0.8em 1.05em 0.85em 1.15em;
   background: var(--alert-bg);
-  border: 0.5pt solid var(--alert-border);
+  border: 0.5pt solid var(--alert-border, var(--rule-light));
   border-left: 3pt solid var(--alert-color);
-  color: #232830;
   font-size: 9.9pt;
-  line-height: 1.72;
   break-inside: avoid;
   page-break-inside: avoid;
 }
 
 .alert-note {
-  --alert-color: #133844;
-  --alert-bg: #edf2f4;
-  --alert-border: #b9c8ce;
+  --alert-color: var(--accent);
+  --alert-bg: var(--card);
 }
 
 .alert-tip {
-  --alert-color: #13553a;
-  --alert-bg: #edf4f0;
-  --alert-border: #b8cdc2;
+  --alert-color: #4c6539;
+  --alert-bg: var(--card);
 }
 
 .alert-important {
-  --alert-color: #29347a;
-  --alert-bg: #eef0f7;
-  --alert-border: #c2c7df;
+  --alert-color: #60418b;
+  --alert-bg: var(--card);
 }
 
 .alert-warning {
-  --alert-color: #911449;
-  --alert-bg: #f8edf2;
-  --alert-border: #d9b7c5;
+  --alert-color: #795418;
+  --alert-bg: var(--card);
 }
 
 .alert-caution {
-  --alert-color: #5e1030;
-  --alert-bg: #f7ebf0;
-  --alert-border: #d4b0bf;
+  --alert-color: #a13c38;
+  --alert-bg: var(--card);
 }
 
 .alert-title {
@@ -742,7 +750,7 @@ a[data-footnote-backref] {
    -------------------------------------------------------------------------- */
 
 body .katex {
-  font-size: 1.02em;
+  font-size: 1.06em;
 }
 
 body .katex-display {
@@ -789,10 +797,10 @@ pre.mermaid p {
 
 pre.mermaid.mermaid-error {
   padding: 0.85em 1em;
-  background: #f8edf2;
-  border: 0.5pt solid #d9b7c5;
-  border-left: 2.5pt solid #911449;
-  color: #911449;
+  background: #f5e8e4;
+  border: 0.5pt solid var(--rule-light);
+  border-left: 2.5pt solid #a13c38;
+  color: #a13c38;
   font-family: var(--font-sans);
   font-size: 9pt;
   line-height: 1.6;
@@ -812,17 +820,17 @@ body pre .hljs-deletion {
 }
 
 body pre .hljs-addition {
-  color: #13553a;
-  background: #dcefe3;
+  color: #164d2d;
+  background: #e3eddf;
 }
 
 body pre .hljs-deletion {
-  color: #911449;
-  background: #f7dfe7;
+  color: #a51d2d;
+  background: #f5e8e4;
 }
 
 body pre .hljs-meta {
-  color: #546072;
+  color: var(--muted);
 }
 
 /* --------------------------------------------------------------------------
@@ -856,11 +864,9 @@ figure.may-break,
 }
 
 ::selection {
-  background: #d1f9f1;
+  background: var(--selection);
 }
 
-@media print {
-  a {
-    color: inherit;
-  }
+@page {
+  background: #faf9f5;
 }

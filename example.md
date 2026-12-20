@@ -1,6 +1,6 @@
 # 复杂语法如何被排版
 
-> 本文挑出中文 Markdown 里最容易出错的几类语法，逐一写出来，并说明项目怎么处理。配色取自 University of Cambridge 官方色板。
+> 本文挑出中文 Markdown 里最容易出错的几类语法，逐一写出来，并说明项目怎么处理。浅色版使用 lgzip「风控白」：暖白纸面、深色正文与靛蓝强调。
 
 ## 1. 中文与标点
 
@@ -168,7 +168,7 @@ flowchart LR
 
 <figure>
   <img src="assets/example-figure.svg" alt="Markdown 经由 md-to-pdf 渲染为 PDF 的流程图">
-  <figcaption>图 1. 从 Markdown 到 A4 PDF 的渲染流程。示意图使用 Cambridge 色板。</figcaption>
+  <figcaption>图 1. 从 Markdown 到 A4 PDF 的渲染流程。</figcaption>
 </figure>
 
 ## 7. 脚注与折叠块

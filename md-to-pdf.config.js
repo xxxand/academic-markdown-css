@@ -37,10 +37,7 @@ const CELL_NEVER_WRAPS_EM = 5;
 const CELL_ONE_LINE_EM = 12;
 const HEADER_LABEL = process.env.MD_HEADER_LABEL ?? "ACADEMIC NOTES";
 
-const SERIF_FONT = '"Noto Serif SC", "Noto Serif CJK SC", "Noto Sans", serif';
-const SANS_FONT = '"Noto Sans SC", "Noto Sans CJK SC", "Noto Sans", sans-serif';
-const DIAGRAM_FONT =
-  '"Noto Sans SC", "Noto Sans CJK SC", "Noto Sans", "Noto Serif SC", "Noto Serif CJK SC", sans-serif';
+const SANS_FONT = '"Geist", "Noto Sans SC", "Noto Sans CJK SC", "Noto Sans", sans-serif';
 
 const MERMAID_BUNDLE = require.resolve("mermaid/dist/mermaid.min.js");
 
@@ -53,12 +50,12 @@ const NIGHT = THEME === "night";
 const MONO = THEME === "mono";
 const PAGE_COLORS = NIGHT
   ? {
-      headerText: "#a8c0cc",
-      headerBg: "#0b1b23",
-      headerAccent: "#8ecae6",
-      footerText: "#a8c0cc",
-      footerBg: "#0b1b23",
-      footerSlash: "#4f6b78",
+      headerText: "#9c9c9c",
+      headerBg: "#191919",
+      headerAccent: "#8d9be3",
+      footerText: "#9c9c9c",
+      footerBg: "#191919",
+      footerSlash: "#9c9c9c",
     }
   : MONO
     ? {
@@ -70,74 +67,74 @@ const PAGE_COLORS = NIGHT
         footerSlash: "#666666",
       }
     : {
-        headerText: "#546072",
+        headerText: "#5e5d59",
         headerBg: "transparent",
-        headerAccent: "#546072",
-        footerText: "#546072",
+        headerAccent: "#4658a8",
+        footerText: "#5e5d59",
         footerBg: "transparent",
-        footerSlash: "#8a949e",
+        footerSlash: "#5e5d59",
       };
 const MERMAID_VARIABLES = NIGHT
   ? {
-      fontFamily: DIAGRAM_FONT,
-      primaryColor: "#132a34",
-      primaryTextColor: "#e8f0f4",
-      primaryBorderColor: "#8ecae6",
-      mainBkg: "#132a34",
-      nodeBorder: "#8ecae6",
-      nodeTextColor: "#e8f0f4",
-      textColor: "#e8f0f4",
-      lineColor: "#8ecae6",
-      secondaryColor: "#0f222b",
-      tertiaryColor: "#0b1b23",
-      clusterBkg: "#102631",
-      clusterBorder: "#6f8b98",
-      edgeLabelBackground: "#0b1b23",
-      actorBkg: "#132a34",
-      actorBorder: "#8ecae6",
-      actorTextColor: "#e8f0f4",
-      signalColor: "#8ecae6",
-      signalTextColor: "#e8f0f4",
-      labelBoxBkgColor: "#102631",
-      labelBoxBorderColor: "#6f8b98",
-      labelTextColor: "#e8f0f4",
+      fontFamily: SANS_FONT,
+      primaryColor: "#262626",
+      primaryTextColor: "#efefef",
+      primaryBorderColor: "#8d9be3",
+      mainBkg: "#262626",
+      nodeBorder: "#8d9be3",
+      nodeTextColor: "#efefef",
+      textColor: "#efefef",
+      lineColor: "#8d9be3",
+      secondaryColor: "#1f1f1f",
+      tertiaryColor: "#191919",
+      clusterBkg: "#1f1f1f",
+      clusterBorder: "#777777",
+      edgeLabelBackground: "#191919",
+      actorBkg: "#262626",
+      actorBorder: "#8d9be3",
+      actorTextColor: "#efefef",
+      signalColor: "#8d9be3",
+      signalTextColor: "#efefef",
+      labelBoxBkgColor: "#1f1f1f",
+      labelBoxBorderColor: "#777777",
+      labelTextColor: "#efefef",
     }
   : MONO
     ? {
-        fontFamily: DIAGRAM_FONT,
-        primaryColor: "#f2f2f2",
-        primaryTextColor: "#111111",
+        fontFamily: SANS_FONT,
+        primaryColor: "#efefef",
+        primaryTextColor: "#141414",
         primaryBorderColor: "#000000",
-        mainBkg: "#f2f2f2",
+        mainBkg: "#efefef",
         nodeBorder: "#000000",
-        nodeTextColor: "#111111",
-        textColor: "#111111",
+        nodeTextColor: "#141414",
+        textColor: "#141414",
         lineColor: "#333333",
         secondaryColor: "#e8e8e8",
         tertiaryColor: "#ffffff",
         clusterBkg: "#f7f7f7",
         clusterBorder: "#888888",
         edgeLabelBackground: "#ffffff",
-        actorBkg: "#f2f2f2",
+        actorBkg: "#efefef",
         actorBorder: "#000000",
-        actorTextColor: "#111111",
+        actorTextColor: "#141414",
         signalColor: "#333333",
-        signalTextColor: "#111111",
-        labelBoxBkgColor: "#f2f2f2",
+        signalTextColor: "#141414",
+        labelBoxBkgColor: "#efefef",
         labelBoxBorderColor: "#888888",
-        labelTextColor: "#111111",
+        labelTextColor: "#141414",
       }
     : {
-        fontFamily: DIAGRAM_FONT,
-        primaryColor: "#eceef1",
-        primaryTextColor: "#232830",
-        primaryBorderColor: "#546072",
-        lineColor: "#546072",
-        secondaryColor: "#f7f8f9",
-        tertiaryColor: "#ffffff",
-        clusterBkg: "#f7f8f9",
-        clusterBorder: "#b5bdc8",
-        edgeLabelBackground: "#ffffff",
+        fontFamily: SANS_FONT,
+        primaryColor: "#f0eee6",
+        primaryTextColor: "#141413",
+        primaryBorderColor: "#4658a8",
+        lineColor: "#4658a8",
+        secondaryColor: "#ffffff",
+        tertiaryColor: "#faf9f5",
+        clusterBkg: "#ffffff",
+        clusterBorder: "#757dad",
+        edgeLabelBackground: "#faf9f5",
       };
 const ALERT_LABELS = {
   NOTE: "说明 NOTE",
@@ -267,7 +264,7 @@ function buildPageRuntimeScript({ contentWidth, contentHeight } = {
       securityLevel: "strict",
       theme: "neutral",
       look: "classic",
-      fontFamily: ${JSON.stringify(DIAGRAM_FONT)},
+      fontFamily: ${JSON.stringify(SANS_FONT)},
       themeVariables: ${JSON.stringify(MERMAID_VARIABLES, null, 2)},
       flowchart: {
         htmlLabels: false,
@@ -389,7 +386,7 @@ function buildHeaderTemplate(label) {
           justify-content: space-between;
           align-items: flex-end;
           gap: 10mm;
-          font-family: ${SERIF_FONT};
+          font-family: ${SANS_FONT};
           font-size: 7.8pt;
           line-height: 1.4;
           letter-spacing: 0.03em;
@@ -547,7 +544,7 @@ module.exports = {
         .page-footer {
           width: 100%;
           padding: 0 ${PAGE.margin.right}mm 0 ${PAGE.margin.left}mm;
-          font-family: ${SERIF_FONT};
+          font-family: ${SANS_FONT};
           font-size: 7.8pt;
           line-height: 1.4;
           letter-spacing: 0.05em;

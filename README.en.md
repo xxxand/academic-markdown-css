@@ -92,18 +92,21 @@ Use a sibling stylesheet to customize the layout. The project's render commands 
 
 | Theme | Build | Render | Background | Body | Accent / links |
 |---|---|---|---|---|---|
-| Light / default | `npm run build` | `npm run render` | `#ffffff` | `#232830` | `#133844` |
-| Night | `npm run build:night` | `npm run render:night` | `#0b1b23` | `#e8f0f4` | `#8ecae6` |
-| Monochrome | `npm run build:mono` | `npm run render:mono` | `#ffffff` | `#111111` | `#000000` |
+| Light / Ivory | `npm run build` | `npm run render` | `#faf9f5` | `#141413` | `#4658a8` |
+| Night / Claude | `npm run build:night` | `npm run render:night` | `#191919` | `#efefef` | `#8d9be3` |
+| Monochrome / Greyscale Ivory | `npm run build:mono` | `npm run render:mono` | `#ffffff` | `#141414` | `#000000` |
 
-Night and monochrome only add a colour layer; layout, fonts, and pagination are shared with the light theme.
+The palettes and font roles are adapted from [lgzip's reading styles](https://www.luogu.zip/article/s4fjzngw). The themes share the A4 layout, font stacks, and line heights: 1.8 for body text, 1.65 for code blocks, and 1.35–1.5 for heading levels one through four.
 
 ## Requirements and Fonts
 
 - Node.js >= 22.12
 - Noto Serif SC / Noto Sans SC: static TTF, weights 400 / 600 / 700 recommended
 - Noto Sans: fallback for Greek letters and superscripts, usually provided by `fonts-noto-core`
-- Sarasa Mono SC: code font, TTF
+- Lora for Latin body text, Source Serif 4 for Latin headings, and Geist for Latin text in running headers, footers, and diagrams
+- Cascadia Code for Latin code and Maple Mono NF CN for CJK code, with Sarasa Mono SC as a fallback
+
+Static TTFs for Lora, Source Serif 4, Geist, and Cascadia Code are available from their respective [`@expo-google-fonts`](https://www.npmjs.com/org/expo-google-fonts) packages. Use the [NF CN release](https://github.com/subframe7536/maple-font/releases) for Maple Mono. Place the TTFs in `~/.local/share/fonts/` and run `fc-cache -f`. Without the Latin fonts, prose and headings fall back to Noto Serif SC; running headers, footers, and diagrams fall back to Noto Sans SC.
 
 **Use static TTF.** Variable fonts such as `NotoSerifSC[wght].ttf` are still embedded as Type 3 by Chrome/Skia; so are the CFF/OTC fonts from `fonts-noto-cjk`. Type 3 roughly doubles the PDF size and can hurt print preflight and some RIPs.
 
@@ -134,7 +137,7 @@ fc-list | grep -i "Sarasa Mono SC"
 
 ## Customisation
 
-- `academic-markdown.css`: base layout and light theme; font stacks live in `--font-serif`, `--font-sans`, and `--font-mono`
+- `academic-markdown.css`: base layout and light theme; font stacks live in `--font-reading`, `--font-serif`, `--font-sans`, and `--font-mono`
 - `academic-markdown-night.css` / `academic-markdown-mono.css`: night / monochrome colour layers
 - `md-to-pdf.config.js`: page margins (`PAGE`), header/footer, Mermaid, pagination threshold
 - `md-to-pdf.night.config.js` / `md-to-pdf.mono.config.js`: theme entry points
@@ -239,7 +242,7 @@ The PDF Title comes from the first `h1`; Chromium does not write Author, Subject
 
 ## Accessibility
 
-- Body-text contrast: light 14.81:1, night 15.23:1, monochrome 18.88:1
+- Body-text contrast: light 17.50:1, night 15.29:1, monochrome 18.42:1
 - Links keep an underline; alerts have text labels, and diff blocks keep `+` / `-`, so information is not conveyed by colour alone
 - Run `npm run check:contrast` to check the key colour pairs of all three themes
 
